@@ -56,9 +56,14 @@ export function focusInputAfterViewportSettles(
   let cancelled = false;
   let frame = 0;
   let timeout = 0;
+  let removeViewportListeners = () => {};
 
   const run = () => {
     if (cancelled) return;
+    // Safari can emit visualViewport events while the user moves between
+    // fields through the keyboard suggestion bar. Autofocus is only needed
+    // when the sheet first opens, so stop observing before moving focus.
+    removeViewportListeners();
     focusInput(input, { ...options, preventScroll: true });
   };
 
@@ -78,12 +83,15 @@ export function focusInputAfterViewportSettles(
 
   viewport.addEventListener("resize", schedule);
   viewport.addEventListener("scroll", schedule);
+  removeViewportListeners = () => {
+    viewport.removeEventListener("resize", schedule);
+    viewport.removeEventListener("scroll", schedule);
+  };
   schedule();
 
   return () => {
     cancelled = true;
     window.clearTimeout(timeout);
-    viewport.removeEventListener("resize", schedule);
-    viewport.removeEventListener("scroll", schedule);
+    removeViewportListeners();
   };
 }
