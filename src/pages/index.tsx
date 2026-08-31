@@ -51,7 +51,18 @@ export default function HomePage() {
 
   const [isInfoModalOpen, setInfoModalOpen] = useState(false);
   const [isDayInsightsOpen, setDayInsightsOpen] = useState(false);
-  const { dispatch, body, bookmarks, goal, logs, nutrition, micro, preferences, water, log: actualLog } = useStore(date);
+  const {
+    dispatch,
+    body,
+    bookmarks,
+    goal,
+    logs,
+    nutrition,
+    micro,
+    preferences,
+    water,
+    log: actualLog,
+  } = useStore(date);
   const { apiKey: geminiApiKey, hasApiKey: hasGeminiKey } = useGeminiApiKey();
   const isSelectedDateToday = date > TODAY - DAY;
 
@@ -254,7 +265,7 @@ export default function HomePage() {
               />
             )}
             <Link href={{ pathname: "/meal-entry", query: { forDate: getDateKey(date) } }}>
-              <ChakraLink {...FABProps} title="Add log item" userSelect="none">
+              <ChakraLink {...FABProps} title="Add log item" userSelect="none" textDecoration="none">
                 +
               </ChakraLink>
             </Link>
@@ -341,8 +352,13 @@ const FABProps: ChakraProps = {
   fontWeight: "100",
   display: "flex",
   alignItems: "center",
+  textdecorationLine: "none",
   justifyContent: "center",
-  _hover: { textDecoration: "none", boxShadow: "lg" },
+  _hover: {
+    textdecorationLine: "none",
+    textDecoration: "none",
+    boxShadow: "lg",
+  },
   borderRadius: "50%",
   bg: "green.400",
   color: "white",
@@ -406,16 +422,26 @@ function MonthlyBackupReminder({ hasData }: { hasData: boolean }) {
             icon={<CloseIcon />}
             variant="ghost"
             onClick={async () => {
-              if (await showConfirm("Hide this reminder? Calow will check in again in about a month. Back up your data first if you have not already.")) {
+              if (
+                await showConfirm(
+                  "Hide this reminder? Calow will check in again in about a month. Back up your data first if you have not already."
+                )
+              ) {
                 setShouldShow(false);
               }
             }}
           />
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">Your data stays on this device. Export a copy regularly so your history is available if you change or reset your browser.</p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+          Your data stays on this device. Export a copy regularly so your history is available if you change or reset
+          your browser.
+        </p>
         <p className="mt-3 text-xs text-slate-500">Last backup reminder: {lastReminderLabel}</p>
         <Link href="/settings?export=1" passHref>
-          <ChakraLink className="mt-5 flex min-h-[46px] items-center justify-center rounded-[10px] bg-green-500 px-4 font-bold no-underline hover:bg-green-600 hover:no-underline" style={{ color: "white" }}>
+          <ChakraLink
+            className="mt-5 flex min-h-[46px] items-center justify-center rounded-[10px] bg-green-500 px-4 font-bold no-underline hover:bg-green-600 hover:no-underline"
+            style={{ color: "white" }}
+          >
             Back up my data
           </ChakraLink>
         </Link>
