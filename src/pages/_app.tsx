@@ -18,6 +18,8 @@ import {
 } from "react-icons/bi";
 import "focus-visible/dist/focus-visible";
 
+const publicBasePath = process.env.NODE_ENV === "production" ? "/calow" : "";
+
 function App({
   Component,
   pageProps,
@@ -45,7 +47,7 @@ function App({
             <meta name="title" content={title} />
             <meta name="description" content={description} />
 
-            <link rel="manifest" href="manifest.json" />
+            <link rel="manifest" href={`${publicBasePath}/manifest.json`} />
 
             <meta name="mobile-web-app-capable" content="yes" />
             <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -124,7 +126,7 @@ function App({
 
 function useServiceWorker() {
   useEffect(() => {
-    navigator?.serviceWorker?.register("sw.js");
+    navigator?.serviceWorker?.register(`${publicBasePath}/sw.js`);
   }, []);
 }
 export default App;

@@ -170,9 +170,14 @@ export default function HomePage() {
 
   return (
     <Page h="100%">
-      <Flex direction={["column", "row"]} justify={["space-between", "space-between"]} h="100%">
-        <Box borderRightWidth={[0, 1]} borderRightColor="gray.300" pr={[0, "8"]} flex="0.3" mr={[0, "16"]} mb="2">
-          <Meter nutrition={nutrition} goal={goal.nutrition} />
+      <Flex className="flex-col lg:flex-row" justify="space-between" h="100%">
+        <Box
+          className="w-full lg:w-[22rem] lg:flex-none lg:mr-8 lg:pr-8 lg:border-r lg:border-gray-300"
+          mb="2"
+        >
+          <Box w="full" maxW="22rem" mx="auto">
+            <Meter nutrition={nutrition} goal={goal.nutrition} />
+          </Box>
           <Flex justify="flex-end" mt="-10" mb="-2" w="90%">
             <Flex justify="flex-end">
               <IconButton
@@ -213,15 +218,24 @@ export default function HomePage() {
           </div>
         </Box>
 
-        <LoadingContainer isLoading={isLogLoading} py={["1", "10"]} pb="40%" flex="0.7">
+        <LoadingContainer
+          isLoading={isLogLoading}
+          className="min-w-0 flex-1 py-1 pb-[40%] lg:py-10 lg:pb-24"
+        >
           {log.length === 0 && (
-            <Box h={["auto", "30vh"]}>
+            <Box h={["auto", "30vh"]} textAlign="center">
               <FormControl>
                 <FormHelperText textAlign="center" mb="2">
                   You&apos;ve no entries for the day.
                 </FormHelperText>
               </FormControl>
-              <EmptyArt />
+              <Box w="full" maxW="40rem" mx="auto">
+                <EmptyArt
+                  role="img"
+                  aria-label="A person enjoying a meal at an oversized table"
+                  style={{ display: "block", width: "100%", height: "auto" }}
+                />
+              </Box>
             </Box>
           )}
           <div className="gap-4 flex flex-col">

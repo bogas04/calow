@@ -175,6 +175,19 @@ function toParsedMeal(payload: { name: string; items: GeminiParsedMealItem[]; po
   };
 }
 
+function getNutritionWarnings(items: ItemEntry[]) {
+  const warnings: string[] = [];
+
+  for (const item of items) {
+    const expectedCalories = item.nutrition.protein * 4 + item.nutrition.carbohydrates * 4 + item.nutrition.fat * 9;
+    if (Math.abs(item.nutrition.calories - expectedCalories) > 10) {
+      warnings.push(`${item.name}: calories differ from 4P + 4C + 9F by more than 10 kcal.`);
+    }
+  }
+
+  return warnings;
+}
+
 function createGeminiMealRequest(description: string, mealToAdjust?: ParsedMeal, dietPreference?: string) {
   const dietContext = dietPreference?.trim()
     ? `\n\nUser diet preference/context: ${dietPreference.trim()}. Use this context when assumptions are needed, but do not contradict foods explicitly mentioned by the user.`
@@ -203,7 +216,7 @@ function createGeminiMealRequest(description: string, mealToAdjust?: ParsedMeal,
       {
         parts: [
           {
-            text: `Estimate this meal for a calorie tracking app. Break complex dishes into practical logged items when useful, and use realistic consumed gram weights. For restaurant or commercial food, account for likely hidden oils, butter, sugar, or sauces without overcorrecting. Keep calories broadly consistent with macros using calories ~= protein*4 + carbohydrates*4 + fat*9, allowing normal rounding. Return realistic calories, protein, carbohydrates, fat, fiber, and saturatedFats for each item. Use grams for all nutrients except calories. Use short food names and one relevant emoji icon per item.${dietContext}${currentMealContext}`,
+            text: `Estimate this meal for a calorie tracking app. Break complex dishes into practical logged items when useful, and use realistic consumed gram weights. For restaurant or commercial food, account for likely hidden oils, butter, sugar, or sauces without overcorrecting. For each item, return calories, protein, carbohydrates, and fat as totals for that item's stated weight. Return fiber and saturatedFats as grams per 100 g of that item, independent of its stated weight; these are nutrient densities, not totals for the item's portion. Keep calories broadly consistent with the item macros using calories ~= protein*4 + carbohydrates*4 + fat*9, allowing normal rounding. Use grams for all nutrients except calories. Use short food names and one relevant emoji icon per item.${dietContext}${currentMealContext}`,
           },
         ],
       },
@@ -311,6 +324,7 @@ export function AIMealParser({ apiKey, dietPreference, mode, onClose, onConfirm,
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [shouldShowKeyLink, setShouldShowKeyLink] = useState(false);
   const [parsedResult, setParsedResult] = useState<ParsedMeal | null>(null);
+  const [nutritionWarnings, setNutritionWarnings] = useState<string[]>([]);
   const [parsedDescription, setParsedDescription] = useState("");
   const actionRef = useRef<HTMLDivElement | null>(null);
 
@@ -355,6 +369,7 @@ export function AIMealParser({ apiKey, dietPreference, mode, onClose, onConfirm,
     setErrorMessage(null);
     setShouldShowKeyLink(false);
     setParsedResult(null);
+    setNutritionWarnings([]);
 
     if (!apiKey) {
       setErrorMessage("Add a Gemini key in Settings to use estimates.");
@@ -376,7 +391,9 @@ export function AIMealParser({ apiKey, dietPreference, mode, onClose, onConfirm,
         throw new Error("I could not turn that into a meal estimate. Add a little more detail and try again.");
       }
 
-      setParsedResult(toParsedMeal(payload));
+      const parsedMeal = toParsedMeal(payload);
+      setNutritionWarnings(getNutritionWarnings(parsedMeal.items));
+      setParsedResult(parsedMeal);
       setParsedDescription(description.trim());
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to parse meal. Check your API key and retry.";
@@ -462,6 +479,17 @@ export function AIMealParser({ apiKey, dietPreference, mode, onClose, onConfirm,
 
         {parsedResult && (
           <Box borderWidth="1px" borderRadius="md" borderColor="gray.200" p={3}>
+            {nutritionWarnings.length > 0 && (
+              <Alert status="warning" borderRadius="md" mb={3}>
+                <AlertIcon />
+                <Box>
+                  <Text fontWeight="semibold">Check this estimate:</Text>
+                  {nutritionWarnings.map((warning) => (
+                    <Text key={warning}>{warning}</Text>
+                  ))}
+                </Box>
+              </Alert>
+            )}
             <Flex align="baseline" justify="space-between" gap={3} mb={3}>
               <Text fontSize="sm" fontWeight="bold">
                 {parsedResult.name}

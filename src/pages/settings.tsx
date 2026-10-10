@@ -22,6 +22,7 @@ import {
 } from "../components/ui";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
+import NextLink from "next/link";
 import { ImSpoonKnife } from "react-icons/im";
 import BodyMetricsForm from "../components/BodyMetricsForm";
 import { showAlert, showConfirm } from "../components/appDialogController";
@@ -465,6 +466,13 @@ export default function SettingsPage() {
           </Flex>
         </Collapse>
       </Box>
+      <Text fontSize="sm" color="gray.600" mb="6">
+        Need help?{" "}
+        <NextLink href="/help" passHref>
+          <Link>Read the Calow guide</Link>
+        </NextLink>
+        .
+      </Text>
     </Page>
   );
 }
