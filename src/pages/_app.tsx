@@ -62,9 +62,8 @@ function App({
               content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no"
             />
 
-            <link rel="apple-touch-icon" sizes="180x180" href={pageUrl + "icon-192-192.png"} />
-            <link rel="icon" type="image/png" sizes="32x32" href={pageUrl + "icon-48-48.png"} />
-            <link rel="icon" type="image/png" sizes="16x16" href={pageUrl + "icon-48-48.png"} />
+            <link rel="apple-touch-icon" sizes="180x180" href={`${publicBasePath}/apple-touch-icon.png`} />
+            <link rel="icon" type="image/png" sizes="32x32" href={`${publicBasePath}/favicon-32.png`} />
 
             <meta property="og:type" content="website" />
             <meta property="og:url" content={pageUrl} />
